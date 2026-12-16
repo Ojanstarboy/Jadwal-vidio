@@ -34,11 +34,8 @@
   <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-pink-100">
     <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-2xl bg-gradient-to-br from-[#EC407A] to-[#D81B60] flex items-center justify-center text-white shadow-md shadow-pink-200">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
-          </svg>
-        </div>
+        
+        <img src="WhatsApp Image 2026-12-16 at 09.49.30.jpeg" alt="Logo" class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-pink-50 p-1.5 border border-pink-200" />
         <div class="min-w-0">
           <h1 class="text-base sm:text-xl font-bold text-gray-800 tracking-tight truncate">Studio Video Queue</h1>
           <p id="syncStatus" class="text-[11px] sm:text-xs text-gray-500 flex items-center gap-1.5 truncate">
@@ -78,7 +75,6 @@
         <div>
           <h2 class="text-base sm:text-xl font-bold text-gray-800">Kalender Jadwal & Kuota Produksi</h2>
           <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
-            Klik tanggal untuk memfilter project. Kuota normal: <span class="font-semibold text-[#D81B60]">6 video/hari</span> (bisa diubah per tanggal).
           </p>
         </div>
 
@@ -599,8 +595,8 @@
               <td class="px-4 py-3.5 whitespace-nowrap"><span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-pink-100/80 text-[#D81B60]">${item.code}</span></td>
               <td class="px-4 py-3.5 font-bold text-gray-800 whitespace-nowrap">${item.client}</td>
               <td class="px-4 py-3.5 text-gray-600 whitespace-nowrap"><span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-gray-100 text-gray-700">${item.type}</span></td>
-              <td class="px-4 py-3.5 font-semibold text-gray-800 whitespace-nowrap">${formatRupiah(item.price)}</td>
-              <td class="px-4 py-3.5 font-semibold text-[#D81B60] whitespace-nowrap">${commissionDisplay}</td>
+              ${isAdmin ? `<td class="px-4 py-3.5 font-semibold text-gray-800 whitespace-nowrap">${formatRupiah(item.price)}</td>` : ''}
+              ${isAdmin ? `<td class="px-4 py-3.5 font-semibold text-[#D81B60] whitespace-nowrap">${commissionDisplay}</td>` : ''}
               <td class="px-4 py-3.5 whitespace-nowrap">${statusCell}</td>
               ${actionCell}
             </tr>`;
@@ -618,13 +614,13 @@
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
-                <thead>
+                  <thead>
                   <tr class="text-[11px] uppercase tracking-wider text-gray-400 bg-pink-50/30 border-b border-pink-100">
                     <th class="px-4 py-3 font-bold">Kode</th>
                     <th class="px-4 py-3 font-bold">Nama Klien</th>
                     <th class="px-4 py-3 font-bold">Tipe Video</th>
-                    <th class="px-4 py-3 font-bold">Harga Project</th>
-                    <th class="px-4 py-3 font-bold">Komisi</th>
+                    ${isAdmin ? '<th class="px-4 py-3 font-bold">Harga Project</th>' : ''}
+                    ${isAdmin ? '<th class="px-4 py-3 font-bold">Komisi</th>' : ''}
                     <th class="px-4 py-3 font-bold">Status</th>
                     ${isAdmin ? '<th class="px-4 py-3 font-bold text-right">Aksi</th>' : ''}
                   </tr>
