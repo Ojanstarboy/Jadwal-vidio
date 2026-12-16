@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jadwal & Antrean Produksi Video</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #FFF5F7;
+      color: #374151;
+    }
+    .pink-shadow {
+      box-shadow: 0 10px 25px -5px rgba(236, 64, 122, 0.08), 0 4px 10px -2px rgba(236, 64, 122, 0.04);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #FFF5F7; }
+    ::-webkit-scrollbar-thumb { background: #F8BBD0; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #F48FB1; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- KONFIGURASI SUPABASE -->
+  <script>
+    const SUPABASE_URL = "https://wikxmkenzrtrmdbdxnkx.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_KnS5m9ZIfYMjFV_R3uGocQ_aq-ZQ2in"; // <-- Ganti dengan anon public key Anda
+  </script>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-pink-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#EC407A] to-[#D81B60] flex items-center justify-center text-white shadow-md shadow-pink-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-gray-800 tracking-tight">Studio Video Queue</h1>
+          <p id="syncStatus" class="text-xs text-gray-500 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Menghubungkan database...
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <span id="modeBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-pink-50 text-[#D81B60] border border-pink-200">
+          <span class="w-2 h-2 rounded-full bg-[#EC407A]"></span>
+          Mode Publik (View-Only)
+        </span>
+
+        <button id="btnOpenPinModal" onclick="openPinModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-[#D81B60] border border-pink-200 hover:bg-pink-50 transition shadow-sm">
+          Admin Login
+        </button>
+
+        <div id="adminControls" class="hidden items-center gap-2">
+          <button onclick="openChangePinModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-pink-50 text-[#D81B60] hover:bg-pink-100 transition">
+            Ubah PIN
+          </button>
+          <button onclick="logoutAdmin()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-gray-800 text-white hover:bg-gray-700 transition">
+            Keluar Admin
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+
+    <!-- KALENDER BULANAN & KUOTA HARIAN -->
+    <section class="bg-white rounded-3xl p-5 sm:p-7 border border-pink-100 pink-shadow">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-gray-800">Kalender Jadwal & Kuota Produksi</h2>
+          <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Klik tanggal untuk memfilter daftar project. Kuota default: <span class="font-semibold text-[#D81B60]">6 video/hari</span>.</p>
+        </div>
+
+        <div class="flex items-center gap-2 self-start sm:self-auto bg-[#FFF5F7] p-1.5 rounded-2xl border border-pink-100">
+          <button onclick="changeMonth(-1)" class="p-2 rounded-xl hover:bg-white text-gray-600 hover:text-[#D81B60] transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <span id="currentMonthLabel" class="px-3 text-sm font-bold text-gray-800 min-w-[140px] text-center"></span>
+          <button onclick="changeMonth(1)" class="p-2 rounded-xl hover:bg-white text-gray-600 hover:text-[#D81B60] transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+          <button onclick="goToToday()" class="ml-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-[#D81B60] border border-pink-200 hover:bg-pink-50 transition">
+            Hari Ini
+          </button>
+        </div>
+      </div>
+
+      <!-- Legenda Warna -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 text-xs text-gray-500">
+        <div class="flex flex-wrap items-center gap-4">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-emerald-50 border border-emerald-300 inline-block"></span> Slot Tersedia</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-rose-100 border border-rose-300 inline-block"></span> Penuh (FULL)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md ring-2 ring-[#EC407A] bg-pink-50 inline-block"></span> Tanggal Dipilih</span>
+        </div>
+        <button id="btnClearFilter" onclick="clearDateFilter()" class="hidden text-xs font-semibold text-[#D81B60] hover:underline">
+          Tampilkan Semua Tanggal di Bulan Ini ×
+        </button>
+      </div>
+
+      <!-- Grid Nama Hari -->
+      <div class="grid grid-cols-7 gap-2 sm:gap-3 mb-2 text-center">
+        <div class="text-xs font-bold text-rose-500 py-1">Min</div>
+        <div class="text-xs font-bold text-gray-500 py-1">Sen</div>
+        <div class="text-xs font-bold text-gray-500 py-1">Sel</div>
+        <div class="text-xs font-bold text-gray-500 py-1">Rab</div>
+        <div class="text-xs font-bold text-gray-500 py-1">Kam</div>
+        <div class="text-xs font-bold text-gray-500 py-1">Jum</div>
+        <div class="text-xs font-bold text-gray-500 py-1">Sab</div>
+      </div>
+
+      <!-- Grid Kotak Kalender -->
+      <div id="calendarGrid" class="grid grid-cols-7 gap-2 sm:gap-3"></div>
+    </section>
+
+    <!-- DAFTAR & DETAIL PROJECT KLIEN -->
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-pink-100 pink-shadow">
+        <div>
+          <h2 id="projectSectionTitle" class="text-lg sm:text-xl font-bold text-gray-800">Daftar Antrean Project</h2>
+          <p id="projectSectionSubtitle" class="text-xs sm:text-sm text-gray-500 mt-0.5">Menampilkan seluruh jadwal produksi pada bulan terpilih</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <select id="statusFilter" onchange="renderProjects()" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-[#FFF5F7] border border-pink-200 text-gray-700 focus:outline-none focus:border-[#EC407A]">
+            <option value="ALL">Semua Status</option>
+            <option value="Belum Sama Sekali">Belum Sama Sekali</option>
+            <option value="Proses">Proses</option>
+            <option value="Udah Siap">Udah Siap</option>
+          </select>
+
+          <button id="btnAddProjectGlobal" onclick="openProjectModal()" class="hidden items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#EC407A] hover:bg-[#D81B60] text-white transition shadow-md shadow-pink-200">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+            Tambah Project
+          </button>
+        </div>
+      </div>
+
+      <div id="projectListContainer" class="space-y-5"></div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: LOGIN ADMIN -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 border border-pink-100 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-gray-800">Admin Login</h3>
+        <button onclick="closeModal('pinModal')" class="text-gray-400 hover:text-gray-600">✕</button>
+      </div>
+      <p class="text-xs text-gray-500 mb-4">Masukkan PIN Admin untuk mengelola antrean video dan kuota harian. (Default: <span class="font-semibold text-[#D81B60]">1234</span>)</p>
+      <input type="password" id="pinInput" maxlength="10" placeholder="Masukkan PIN..." onkeydown="if(event.key==='Enter') verifyPin()" class="w-full px-4 py-3 rounded-xl border border-pink-200 bg-[#FFF5F7] text-center text-lg font-bold tracking-widest focus:outline-none focus:border-[#EC407A]" />
+      <p id="pinError" class="text-xs text-rose-500 mt-2 hidden">PIN salah. Silakan coba lagi.</p>
+      <div class="mt-5 flex gap-2">
+        <button onclick="closeModal('pinModal')" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 transition">Batal</button>
+        <button onclick="verifyPin()" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-[#EC407A] text-white hover:bg-[#D81B60] transition">Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: UBAH PIN -->
+  <div id="changePinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 border border-pink-100 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold text-gray-800">Ubah PIN Admin</h3>
+        <button onclick="closeModal('changePinModal')" class="text-gray-400 hover:text-gray-600">✕</button>
+      </div>
+      <input type="password" id="newPinInput" maxlength="10" placeholder="PIN Baru (min. 4 digit)" class="w-full px-4 py-3 rounded-xl border border-pink-200 bg-[#FFF5F7] text-center text-lg font-bold tracking-widest focus:outline-none focus:border-[#EC407A]" />
+      <div class="mt-5 flex gap-2">
+        <button onclick="closeModal('changePinModal')" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 transition">Batal</button>
+        <button onclick="saveNewPin()" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-[#EC407A] text-white hover:bg-[#D81B60] transition">Simpan PIN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ATUR KUOTA HARIAN -->
+  <div id="quotaModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 border border-pink-100 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-bold text-gray-800">Atur Kuota Video</h3>
+        <button onclick="closeModal('quotaModal')" class="text-gray-400 hover:text-gray-600">✕</button>
+      </div>
+      <p id="quotaDateLabel" class="text-xs font-semibold text-[#D81B60] bg-pink-50 px-3 py-1.5 rounded-lg inline-block mb-4"></p>
+      <label class="block text-xs font-semibold text-gray-600 mb-1.5">Batas Maksimal Video Hari Ini</label>
+      <input type="number" id="quotaInput" min="0" max="50" class="w-full px-4 py-2.5 rounded-xl border border-pink-200 bg-[#FFF5F7] font-bold text-gray-800 focus:outline-none focus:border-[#EC407A]" />
+      <div class="mt-5 flex gap-2">
+        <button onclick="resetQuotaToDefault()" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-pink-50 text-[#D81B60] hover:bg-pink-100 transition">Reset (6)</button>
+        <button onclick="saveQuota()" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-[#EC407A] text-white hover:bg-[#D81B60] transition">Simpan Kuota</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH / EDIT PROJECT -->
+  <div id="projectModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/40 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 border border-pink-100 shadow-2xl my-8">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="projectModalTitle" class="text-lg font-bold text-gray-800">Tambah Project Baru</h3>
+        <button onclick="closeModal('projectModal')" class="text-gray-400 hover:text-gray-600">✕</button>
+      </div>
+
+      <form id="projectForm" onsubmit="handleProjectSubmit(event)" class="space-y-4">
+        <input type="hidden" id="editProjectId" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Tanggal Jadwal</label>
+            <input type="date" id="projDate" required onchange="checkModalDateQuota()" class="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 bg-[#FFF5F7] text-sm font-medium focus:outline-none focus:border-[#EC407A]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Kode Project</label>
+            <input type="text" id="projCode" required placeholder="VID-001" class="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 bg-[#FFF5F7] text-sm font-bold uppercase focus:outline-none focus:border-[#EC407A]" />
+          </div>
+        </div>
+
+        <p id="modalQuotaWarning" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl">
+          ⚠️ Kuota pada tanggal ini sudah penuh (FULL)! Pilih tanggal lain atau tambah kuota terlebih dahulu.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Nama Klien</label>
+            <input type="text" id="projClient" required placeholder="Nama Klien / Brand" class="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 bg-[#FFF5F7] text-sm focus:outline-none focus:border-[#EC407A]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Tipe Video</label>
+            <input type="text" id="projType" list="videoTypeOptions" required placeholder="Pilih atau ketik tipe..." class="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 bg-[#FFF5F7] text-sm focus:outline-none focus:border-[#EC407A]" />
+            <datalist id="videoTypeOptions">
+              <option value="Reels / TikTok">
+              <option value="YouTube Long-form">
+              <option value="Ads / Iklan Produk">
+              <option value="Company Profile">
+              <option value="Wedding / Event Highlight">
+            </datalist>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Harga Project (Rp)</label>
+            <input type="number" id="projPrice" required min="0" step="1000" placeholder="500000" class="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 bg-[#FFF5F7] text-sm font-semibold focus:outline-none focus:border-[#EC407A]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 mb-1">Komisi (Rp atau %)</label>
+            <input type="text" id="projCommission" required placeholder="Contoh: 100000 atau 15%" class="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 bg-[#FFF5F7] text-sm font-semibold focus:outline-none focus:border-[#EC407A]" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 mb-1">Status Pengerjaan</label>
+          <select id="projStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 bg-[#FFF5F7] text-sm font-semibold focus:outline-none focus:border-[#EC407A]">
+            <option value="Belum Sama Sekali">Belum Sama Sekali</option>
+            <option value="Proses">Proses</option>
+            <option value="Udah Siap">Udah Siap</option>
+          </select>
+        </div>
+
+        <div class="pt-3 flex gap-2.5">
+          <button type="button" onclick="closeModal('projectModal')" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 transition">Batal</button>
+          <button type="submit" id="btnSubmitProject" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-[#EC407A] text-white hover:bg-[#D81B60] transition disabled:opacity-50">Simpan Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_QUOTA = 6;
+    const STORAGE_KEY = 'pink_video_scheduler_v1';
+    const MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const DAY_NAMES = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+
+    let supabaseClient = null;
+    if (SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes("TEMPEL_ANON")) {
+      supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+
+    function setSyncStatus(type, text) {
+      const el = document.getElementById('syncStatus');
+      const color = type === 'online' ? 'bg-emerald-500' : type === 'saving' ? 'bg-amber-400 animate-pulse' : 'bg-gray-400';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${color} inline-block"></span> ${text}`;
+    }
+
+    const StorageAdapter = {
+      async load() {
+        if (supabaseClient) {
+          try {
+            const { data, error } = await supabaseClient.from('app_state').select('data').eq('id', 1).single();
+            if (!error && data && data.data) {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(data.data));
+              setSyncStatus('online', 'Database Online Tersambung (Real-Time)');
+              return data.data;
+            }
+          } catch (e) { console.error(e); }
+        }
+        setSyncStatus('local', 'Mode Lokal (Masukkan Anon Key Supabase untuk Online)');
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+        return { pin: '1234', quotas: {}, projects: [] };
+      },
+      async save(stateData) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stateData));
+        if (supabaseClient) {
+          setSyncStatus('saving', 'Menyimpan ke cloud...');
+          const { error } = await supabaseClient.from('app_state').upsert({ id: 1, data: stateData });
+          if (!error) setSyncStatus('online', 'Tersimpan di Cloud • Real-Time');
+        }
+      }
+    };
+
+    let appData = { pin: '1234', quotas: {}, projects: [] };
+    let isAdmin = sessionStorage.getItem('pink_video_is_admin') === 'true';
+    const todayObj = new Date();
+    let currentYear = todayObj.getFullYear();
+    let currentMonth = todayObj.getMonth();
+    let selectedDateFilter = null;
+    let activeQuotaDate = null;
+
+    const formatDateISO = (y, m, d) => `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const formatIndoDate = (isoStr) => {
+      const [y, m, d] = isoStr.split('-').map(Number);
+      const date = new Date(y, m - 1, d);
+      return `${DAY_NAMES[date.getDay()]}, ${d} ${MONTH_NAMES[m - 1]} ${y}`;
+    };
+    const formatRupiah = (num) => 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    const getQuotaForDate = (dateStr) => appData.quotas[dateStr] !== undefined ? Number(appData.quotas[dateStr]) : DEFAULT_QUOTA;
+    const getProjectsForDate = (dateStr) => appData.projects.filter(p => p.date === dateStr);
+
+    async function initApp() {
+      appData = await StorageAdapter.load();
+      if (!appData.quotas) appData.quotas = {};
+      if (!appData.projects) appData.projects = [];
+      if (!appData.pin) appData.pin = '1234';
+      updateRoleUI();
+      renderAll();
+
+      // Auto-refresh setiap 8 detik agar perubahan dari Admin langsung muncul di HP klien
+      if (supabaseClient) {
+        setInterval(async () => {
+          const latest = await StorageAdapter.load();
+          if (JSON.stringify(latest) !== JSON.stringify(appData)) {
+            appData = latest;
+            renderAll();
+          }
+        }, 8000);
+      }
+    }
+
+    function updateRoleUI() {
+      const badge = document.getElementById('modeBadge');
+      const btnLogin = document.getElementById('btnOpenPinModal');
+      const adminCtrl = document.getElementById('adminControls');
+      const btnAddGlobal = document.getElementById('btnAddProjectGlobal');
+
+      if (isAdmin) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Mode Admin (Aktif)';
+        btnLogin.classList.add('hidden');
+        adminCtrl.classList.remove('hidden'); adminCtrl.classList.add('flex');
+        btnAddGlobal.classList.remove('hidden'); btnAddGlobal.classList.add('inline-flex');
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-pink-50 text-[#D81B60] border border-pink-200';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#EC407A]"></span> Mode Publik (View-Only)';
+        btnLogin.classList.remove('hidden');
+        adminCtrl.classList.add('hidden'); adminCtrl.classList.remove('flex');
+        btnAddGlobal.classList.add('hidden'); btnAddGlobal.classList.remove('inline-flex');
+      }
+    }
+
+    function openPinModal() {
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinError').classList.add('hidden');
+      document.getElementById('pinModal').classList.replace('hidden', 'flex');
+      setTimeout(() => document.getElementById('pinInput').focus(), 100);
+    }
+
+    function verifyPin() {
+      if (document.getElementById('pinInput').value === appData.pin) {
+        isAdmin = true;
+        sessionStorage.setItem('pink_video_is_admin', 'true');
+        closeModal('pinModal');
+        updateRoleUI();
+        renderAll();
+      } else {
+        document.getElementById('pinError').classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      sessionStorage.removeItem('pink_video_is_admin');
+      updateRoleUI();
+      renderAll();
+    }
+
+    function openChangePinModal() {
+      document.getElementById('newPinInput').value = '';
+      document.getElementById('changePinModal').classList.replace('hidden', 'flex');
+    }
+
+    async function saveNewPin() {
+      const val = document.getElementById('newPinInput').value.trim();
+      if (val.length < 4) return alert('PIN minimal 4 karakter.');
+      appData.pin = val;
+      await StorageAdapter.save(appData);
+      closeModal('changePinModal');
+      alert('PIN Admin berhasil diperbarui!');
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.replace('flex', 'hidden'); }
+
+    function changeMonth(delta) {
+      currentMonth += delta;
+      if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+      else if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+      selectedDateFilter = null;
+      renderAll();
+    }
+
+    function goToToday() {
+      currentYear = todayObj.getFullYear();
+      currentMonth = todayObj.getMonth();
+      selectedDateFilter = formatDateISO(currentYear, currentMonth, todayObj.getDate());
+      renderAll();
+    }
+
+    function selectDate(dateStr) {
+      selectedDateFilter = (selectedDateFilter === dateStr) ? null : dateStr;
+      renderAll();
+    }
+
+    function clearDateFilter() { selectedDateFilter = null; renderAll(); }
+
+    function renderCalendar() {
+      document.getElementById('currentMonthLabel').textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+
+      const firstDayIndex = new Date(currentYear, currentMonth, 1).getDay();
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const todayISO = formatDateISO(todayObj.getFullYear(), todayObj.getMonth(), todayObj.getDate());
+
+      document.getElementById('btnClearFilter').classList.toggle('hidden', !selectedDateFilter);
+
+      for (let i = 0; i < firstDayIndex; i++) {
+        grid.innerHTML += `<div class="min-h-[92px] sm:min-h-[112px] rounded-2xl bg-pink-50/30 border border-pink-50"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = formatDateISO(currentYear, currentMonth, day);
+        const count = getProjectsForDate(dateStr).length;
+        const maxQuota = getQuotaForDate(dateStr);
+        const isFull = count >= maxQuota;
+        const isSelected = selectedDateFilter === dateStr;
+        const isToday = dateStr === todayISO;
+
+        const cardBg = isFull ? 'bg-rose-50/90 border-rose-200 hover:border-rose-300' : 'bg-emerald-50/50 border-emerald-200/80 hover:border-emerald-400';
+        const selectedRing = isSelected ? 'ring-2 ring-[#EC407A] border-[#EC407A] shadow-md shadow-pink-100' : '';
+
+        let adminButtons = '';
+        if (isAdmin) {
+          adminButtons = `
+            <div class="mt-auto pt-1.5 flex items-center justify-between gap-1 border-t border-black/5" onclick="event.stopPropagation()">
+              <button onclick="openQuotaModal('${dateStr}')" class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-white/90 text-gray-600 hover:text-[#D81B60] border border-gray-200 transition">Kuota</button>
+              <button onclick="openProjectModal('${dateStr}')" ${isFull ? 'disabled' : ''} class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${isFull ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-[#EC407A] text-white hover:bg-[#D81B60]'} transition">+ Add</button>
+            </div>`;
+        }
+
+        grid.innerHTML += `
+          <div onclick="selectDate('${dateStr}')" class="min-h-[92px] sm:min-h-[115px] p-2 sm:p-2.5 rounded-2xl border ${cardBg} ${selectedRing} flex flex-col justify-between cursor-pointer transition select-none">
+            <div class="flex items-start justify-between gap-1">
+              <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold ${isToday ? 'bg-[#EC407A] text-white' : 'text-gray-700'}">${day}</span>
+              ${isFull ? `<span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-extrabold bg-rose-500 text-white">FULL</span>` : `<span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-semibold bg-emerald-100 text-emerald-700">Open</span>`}
+            </div>
+            <div class="my-1">
+              <span class="text-xs sm:text-sm font-extrabold ${isFull ? 'text-rose-700' : 'text-emerald-800'}">${count}<span class="text-[11px] font-medium opacity-75">/${maxQuota}</span></span>
+              <span class="hidden sm:inline text-[10px] text-gray-500 ml-0.5">video</span>
+            </div>
+            ${adminButtons}
+          </div>`;
+      }
+    }
+
+    function openQuotaModal(dateStr) {
+      activeQuotaDate = dateStr;
+      document.getElementById('quotaDateLabel').textContent = formatIndoDate(dateStr);
+      document.getElementById('quotaInput').value = getQuotaForDate(dateStr);
+      document.getElementById('quotaModal').classList.replace('hidden', 'flex');
+    }
+
+    async function saveQuota() {
+      const val = parseInt(document.getElementById('quotaInput').value, 10);
+      if (isNaN(val) || val < 0) return alert('Masukkan angka kuota yang valid.');
+      appData.quotas[activeQuotaDate] = val;
+      await StorageAdapter.save(appData);
+      closeModal('quotaModal');
+      renderAll();
+    }
+
+    async function resetQuotaToDefault() {
+      delete appData.quotas[activeQuotaDate];
+      await StorageAdapter.save(appData);
+      closeModal('quotaModal');
+      renderAll();
+    }
+
+    function getStatusBadgeStyle(status) {
+      if (status === 'Udah Siap') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+      if (status === 'Proses') return 'bg-amber-100 text-amber-800 border-amber-200';
+      return 'bg-rose-50 text-rose-700 border-rose-200';
+    }
+
+    function renderProjects() {
+      const container = document.getElementById('projectListContainer');
+      const statusFilter = document.getElementById('statusFilter').value;
+      const monthPrefix = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}`;
+
+      let filtered = appData.projects.filter(p => selectedDateFilter ? p.date === selectedDateFilter : p.date.startsWith(monthPrefix));
+      if (statusFilter !== 'ALL') filtered = filtered.filter(p => p.status === statusFilter);
+      filtered.sort((a, b) => a.date.localeCompare(b.date) || a.code.localeCompare(b.code));
+
+      if (selectedDateFilter) {
+        const count = getProjectsForDate(selectedDateFilter).length;
+        const maxQ = getQuotaForDate(selectedDateFilter);
+        document.getElementById('projectSectionTitle').textContent = `Antrean Tanggal ${formatIndoDate(selectedDateFilter)}`;
+        document.getElementById('projectSectionSubtitle').textContent = `Terisi ${count} dari ${maxQ} slot maksimal`;
+      } else {
+        document.getElementById('projectSectionTitle').textContent = `Daftar Antrean Project — ${MONTH_NAMES[currentMonth]} ${currentYear}`;
+        document.getElementById('projectSectionSubtitle').textContent = `Menampilkan seluruh project pada bulan ini`;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-3xl p-10 text-center border border-pink-100 pink-shadow"><p class="text-sm font-semibold text-gray-600">Belum ada project video pada jadwal ini.</p></div>`;
+        return;
+      }
+
+      const grouped = {};
+      filtered.forEach(p => { if (!grouped[p.date]) grouped[p.date] = []; grouped[p.date].push(p); });
+
+      container.innerHTML = '';
+      Object.keys(grouped).sort().forEach(dateStr => {
+        const items = grouped[dateStr];
+        const totalOnDate = getProjectsForDate(dateStr).length;
+        const maxQuota = getQuotaForDate(dateStr);
+        const isFull = totalOnDate >= maxQuota;
+
+        let rowsHTML = '';
+        items.forEach(item => {
+          const commissionDisplay = String(item.commission).includes('%') ? item.commission : formatRupiah(item.commission);
+          let statusCell = isAdmin
+            ? `<select onchange="quickUpdateStatus('${item.id}', this.value)" class="px-2.5 py-1 rounded-full text-xs font-bold border cursor-pointer focus:outline-none ${getStatusBadgeStyle(item.status)}">
+                <option value="Belum Sama Sekali" ${item.status === 'Belum Sama Sekali' ? 'selected' : ''}>Belum Sama Sekali</option>
+                <option value="Proses" ${item.status === 'Proses' ? 'selected' : ''}>Proses</option>
+                <option value="Udah Siap" ${item.status === 'Udah Siap' ? 'selected' : ''}>Udah Siap</option>
+               </select>`
+            : `<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border ${getStatusBadgeStyle(item.status)}">${item.status}</span>`;
+
+          let actionCell = isAdmin
+            ? `<td class="px-4 py-3.5 text-right whitespace-nowrap">
+                <button onclick="openEditProjectModal('${item.id}')" class="p-1.5 rounded-lg text-gray-500 hover:text-[#D81B60] hover:bg-pink-50 transition">✏️</button>
+                <button onclick="deleteProject('${item.id}')" class="p-1.5 rounded-lg text-gray-500 hover:text-rose-600 hover:bg-rose-50 transition ml-1">🗑️</button>
+               </td>` : '';
+
+          rowsHTML += `
+            <tr class="hover:bg-pink-50/40 transition border-b border-pink-50 last:border-none">
+              <td class="px-4 py-3.5 whitespace-nowrap"><span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-pink-100/80 text-[#D81B60]">${item.code}</span></td>
+              <td class="px-4 py-3.5 font-bold text-gray-800 whitespace-nowrap">${item.client}</td>
+              <td class="px-4 py-3.5 text-gray-600 whitespace-nowrap"><span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-gray-100 text-gray-700">${item.type}</span></td>
+              <td class="px-4 py-3.5 font-semibold text-gray-800 whitespace-nowrap">${formatRupiah(item.price)}</td>
+              <td class="px-4 py-3.5 font-semibold text-[#D81B60] whitespace-nowrap">${commissionDisplay}</td>
+              <td class="px-4 py-3.5 whitespace-nowrap">${statusCell}</td>
+              ${actionCell}
+            </tr>`;
+        });
+
+        container.innerHTML += `
+          <div class="bg-white rounded-3xl border border-pink-100 pink-shadow overflow-hidden">
+            <div class="px-5 py-3.5 bg-gradient-to-r from-[#FFF5F7] to-white border-b border-pink-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full ${isFull ? 'bg-rose-500' : 'bg-emerald-500'}"></span>
+                <h3 class="text-sm sm:text-base font-bold text-gray-800">${formatIndoDate(dateStr)}</h3>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isFull ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${totalOnDate}/${maxQuota} Video ${isFull ? '(FULL)' : ''}</span>
+              </div>
+              ${isAdmin ? `<button onclick="openProjectModal('${dateStr}')" ${isFull ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-semibold ${isFull ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-[#EC407A] text-white hover:bg-[#D81B60]'} transition">+ Tambah di Tanggal Ini</button>` : ''}
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="text-[11px] uppercase tracking-wider text-gray-400 bg-pink-50/30 border-b border-pink-100">
+                    <th class="px-4 py-3 font-bold">Kode</th>
+                    <th class="px-4 py-3 font-bold">Nama Klien</th>
+                    <th class="px-4 py-3 font-bold">Tipe Video</th>
+                    <th class="px-4 py-3 font-bold">Harga Project</th>
+                    <th class="px-4 py-3 font-bold">Komisi</th>
+                    <th class="px-4 py-3 font-bold">Status</th>
+                    ${isAdmin ? '<th class="px-4 py-3 font-bold text-right">Aksi</th>' : ''}
+                  </tr>
+                </thead>
+                <tbody class="text-xs sm:text-sm">${rowsHTML}</tbody>
+              </table>
+            </div>
+          </div>`;
+      });
+    }
+
+    function generateNextCode() {
+      const nums = appData.projects.map(p => parseInt((p.code.match(/\d+/) || [0])[0], 10));
+      const maxNum = nums.length ? Math.max(...nums) : 0;
+      return `VID-${String(maxNum + 1).padStart(3, '0')}`;
+    }
+
+    function openProjectModal(prefillDate = null) {
+      const defaultDate = prefillDate || selectedDateFilter || formatDateISO(todayObj.getFullYear(), todayObj.getMonth(), todayObj.getDate());
+      document.getElementById('projectModalTitle').textContent = 'Tambah Project Baru';
+      document.getElementById('editProjectId').value = '';
+      document.getElementById('projDate').value = defaultDate;
+      document.getElementById('projCode').value = generateNextCode();
+      document.getElementById('projClient').value = '';
+      document.getElementById('projType').value = '';
+      document.getElementById('projPrice').value = '';
+      document.getElementById('projCommission').value = '';
+      document.getElementById('projStatus').value = 'Belum Sama Sekali';
+      checkModalDateQuota();
+      document.getElementById('projectModal').classList.replace('hidden', 'flex');
+    }
+
+    function openEditProjectModal(id) {
+      const proj = appData.projects.find(p => p.id === id);
+      if (!proj) return;
+      document.getElementById('projectModalTitle').textContent = 'Edit Detail Project';
+      document.getElementById('editProjectId').value = proj.id;
+      document.getElementById('projDate').value = proj.date;
+      document.getElementById('projCode').value = proj.code;
+      document.getElementById('projClient').value = proj.client;
+      document.getElementById('projType').value = proj.type;
+      document.getElementById('projPrice').value = proj.price;
+      document.getElementById('projCommission').value = proj.commission;
+      document.getElementById('projStatus').value = proj.status;
+      checkModalDateQuota();
+      document.getElementById('projectModal').classList.replace('hidden', 'flex');
+    }
+
+    function checkModalDateQuota() {
+      const dateStr = document.getElementById('projDate').value;
+      const editId = document.getElementById('editProjectId').value;
+      if (!dateStr) return;
+      const existing = getProjectsForDate(dateStr).filter(p => p.id !== editId);
+      const isFull = existing.length >= getQuotaForDate(dateStr);
+      document.getElementById('modalQuotaWarning').classList.toggle('hidden', !isFull);
+      document.getElementById('btnSubmitProject').disabled = isFull;
+    }
+
+    async function handleProjectSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editProjectId').value;
+      const dateStr = document.getElementById('projDate').value;
+      const existing = getProjectsForDate(dateStr).filter(p => p.id !== editId);
+      if (existing.length >= getQuotaForDate(dateStr)) return alert('Kuota pada tanggal ini sudah penuh!');
+
+      const payload = {
+        id: editId || 'proj_' + Date.now(),
+        date: dateStr,
+        code: document.getElementById('projCode').value.trim().toUpperCase(),
+        client: document.getElementById('projClient').value.trim(),
+        type: document.getElementById('projType').value.trim(),
+        price: Number(document.getElementById('projPrice').value),
+        commission: document.getElementById('projCommission').value.trim(),
+        status: document.getElementById('projStatus').value
+      };
+
+      if (editId) {
+        const idx = appData.projects.findIndex(p => p.id === editId);
+        if (idx !== -1) appData.projects[idx] = payload;
+      } else {
+        appData.projects.push(payload);
+      }
+
+      await StorageAdapter.save(appData);
+      closeModal('projectModal');
+      renderAll();
+    }
+
+    async function quickUpdateStatus(id, newStatus) {
+      const proj = appData.projects.find(p => p.id === id);
+      if (proj) {
+        proj.status = newStatus;
+        await StorageAdapter.save(appData);
+        renderAll();
+      }
+    }
+
+    async function deleteProject(id) {
+      if (!confirm('Yakin ingin menghapus project ini?')) return;
+      appData.projects = appData.projects.filter(p => p.id !== id);
+      await StorageAdapter.save(appData);
+      renderAll();
+    }
+
+    function renderAll() { renderCalendar(); renderProjects(); }
+    initApp();
+  </script>
+</body>
+</html>
