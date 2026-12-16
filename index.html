@@ -31,38 +31,38 @@
   </script>
 
   <!-- HEADER -->
-  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-pink-100">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-pink-100">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#EC407A] to-[#D81B60] flex items-center justify-center text-white shadow-md shadow-pink-200">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-2xl bg-gradient-to-br from-[#EC407A] to-[#D81B60] flex items-center justify-center text-white shadow-md shadow-pink-200">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
           </svg>
         </div>
-        <div>
-          <h1 class="text-lg sm:text-xl font-bold text-gray-800 tracking-tight">Studio Video Queue</h1>
-          <p id="syncStatus" class="text-xs text-gray-500 flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> Menghubungkan database...
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-xl font-bold text-gray-800 tracking-tight truncate">Studio Video Queue</h1>
+          <p id="syncStatus" class="text-[11px] sm:text-xs text-gray-500 flex items-center gap-1.5 truncate">
+            <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0 inline-block"></span> Menghubungkan database...
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2.5">
-        <span id="modeBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-pink-50 text-[#D81B60] border border-pink-200">
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="modeBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-pink-50 text-[#D81B60] border border-pink-200">
           <span class="w-2 h-2 rounded-full bg-[#EC407A]"></span>
           Mode Publik (View-Only)
         </span>
 
-        <button id="btnOpenPinModal" onclick="openPinModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-[#D81B60] border border-pink-200 hover:bg-pink-50 transition shadow-sm">
+        <button id="btnOpenPinModal" onclick="openPinModal()" class="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white text-[#D81B60] border border-pink-200 hover:bg-pink-50 transition shadow-sm">
           Admin Login
         </button>
 
-        <div id="adminControls" class="hidden items-center gap-2">
-          <button onclick="openChangePinModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-pink-50 text-[#D81B60] hover:bg-pink-100 transition">
+        <div id="adminControls" class="hidden flex-wrap items-center gap-1.5 sm:gap-2">
+          <button onclick="openChangePinModal()" class="px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold bg-pink-50 text-[#D81B60] hover:bg-pink-100 transition">
             Ubah PIN
           </button>
-          <button onclick="logoutAdmin()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-gray-800 text-white hover:bg-gray-700 transition">
-            Keluar Admin
+          <button onclick="logoutAdmin()" class="px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold bg-gray-800 text-white hover:bg-gray-700 transition">
+            Keluar
           </button>
         </div>
       </div>
@@ -70,81 +70,83 @@
   </header>
 
   <!-- MAIN CONTENT -->
-  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-8">
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6 sm:space-y-8">
 
     <!-- KALENDER BULANAN & KUOTA HARIAN -->
-    <section class="bg-white rounded-3xl p-5 sm:p-7 border border-pink-100 pink-shadow">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <section class="bg-white rounded-3xl p-3.5 sm:p-7 border border-pink-100 pink-shadow">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
         <div>
-          <h2 class="text-lg sm:text-xl font-bold text-gray-800">Kalender Jadwal & Kuota Produksi</h2>
-          <p class="text-xs sm:text-sm text-gray-500 mt-0.5">Klik tanggal untuk memfilter daftar project. Kuota default: <span class="font-semibold text-[#D81B60]">6 video/hari</span>.</p>
+          <h2 class="text-base sm:text-xl font-bold text-gray-800">Kalender Jadwal & Kuota Produksi</h2>
+          <p class="text-xs sm:text-sm text-gray-500 mt-0.5">
+            Klik tanggal untuk memfilter project. Kuota normal: <span class="font-semibold text-[#D81B60]">6 video/hari</span> (bisa diubah per tanggal).
+          </p>
         </div>
 
-        <div class="flex items-center gap-2 self-start sm:self-auto bg-[#FFF5F7] p-1.5 rounded-2xl border border-pink-100">
+        <div class="flex items-center justify-between sm:justify-start gap-1.5 bg-[#FFF5F7] p-1.5 rounded-2xl border border-pink-100">
           <button onclick="changeMonth(-1)" class="p-2 rounded-xl hover:bg-white text-gray-600 hover:text-[#D81B60] transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
           </button>
-          <span id="currentMonthLabel" class="px-3 text-sm font-bold text-gray-800 min-w-[140px] text-center"></span>
+          <span id="currentMonthLabel" class="px-2 text-xs sm:text-sm font-bold text-gray-800 min-w-[120px] sm:min-w-[140px] text-center"></span>
           <button onclick="changeMonth(1)" class="p-2 rounded-xl hover:bg-white text-gray-600 hover:text-[#D81B60] transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
-          <button onclick="goToToday()" class="ml-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-[#D81B60] border border-pink-200 hover:bg-pink-50 transition">
+          <button onclick="goToToday()" class="ml-1 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold bg-white text-[#D81B60] border border-pink-200 hover:bg-pink-50 transition">
             Hari Ini
           </button>
         </div>
       </div>
 
       <!-- Legenda Warna -->
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 text-xs text-gray-500">
-        <div class="flex flex-wrap items-center gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5 text-[11px] sm:text-xs text-gray-500">
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4">
           <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-emerald-50 border border-emerald-300 inline-block"></span> Slot Tersedia</span>
           <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md bg-rose-100 border border-rose-300 inline-block"></span> Penuh (FULL)</span>
           <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-md ring-2 ring-[#EC407A] bg-pink-50 inline-block"></span> Tanggal Dipilih</span>
         </div>
-        <button id="btnClearFilter" onclick="clearDateFilter()" class="hidden text-xs font-semibold text-[#D81B60] hover:underline">
-          Tampilkan Semua Tanggal di Bulan Ini ×
+        <button id="btnClearFilter" onclick="clearDateFilter()" class="hidden text-[11px] sm:text-xs font-semibold text-[#D81B60] hover:underline">
+          Tampilkan Semua Tanggal ×
         </button>
       </div>
 
       <!-- Grid Nama Hari -->
-      <div class="grid grid-cols-7 gap-2 sm:gap-3 mb-2 text-center">
-        <div class="text-xs font-bold text-rose-500 py-1">Min</div>
-        <div class="text-xs font-bold text-gray-500 py-1">Sen</div>
-        <div class="text-xs font-bold text-gray-500 py-1">Sel</div>
-        <div class="text-xs font-bold text-gray-500 py-1">Rab</div>
-        <div class="text-xs font-bold text-gray-500 py-1">Kam</div>
-        <div class="text-xs font-bold text-gray-500 py-1">Jum</div>
-        <div class="text-xs font-bold text-gray-500 py-1">Sab</div>
+      <div class="grid grid-cols-7 gap-1 sm:gap-3 mb-1.5 sm:mb-2 text-center">
+        <div class="text-[11px] sm:text-xs font-bold text-rose-500 py-1">Min</div>
+        <div class="text-[11px] sm:text-xs font-bold text-gray-500 py-1">Sen</div>
+        <div class="text-[11px] sm:text-xs font-bold text-gray-500 py-1">Sel</div>
+        <div class="text-[11px] sm:text-xs font-bold text-gray-500 py-1">Rab</div>
+        <div class="text-[11px] sm:text-xs font-bold text-gray-500 py-1">Kam</div>
+        <div class="text-[11px] sm:text-xs font-bold text-gray-500 py-1">Jum</div>
+        <div class="text-[11px] sm:text-xs font-bold text-gray-500 py-1">Sab</div>
       </div>
 
       <!-- Grid Kotak Kalender -->
-      <div id="calendarGrid" class="grid grid-cols-7 gap-2 sm:gap-3"></div>
+      <div id="calendarGrid" class="grid grid-cols-7 gap-1 sm:gap-3"></div>
     </section>
 
     <!-- DAFTAR & DETAIL PROJECT KLIEN -->
     <section class="space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-5 rounded-3xl border border-pink-100 pink-shadow">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 sm:p-5 rounded-3xl border border-pink-100 pink-shadow">
         <div>
-          <h2 id="projectSectionTitle" class="text-lg sm:text-xl font-bold text-gray-800">Daftar Antrean Project</h2>
+          <h2 id="projectSectionTitle" class="text-base sm:text-xl font-bold text-gray-800">Daftar Antrean Project</h2>
           <p id="projectSectionSubtitle" class="text-xs sm:text-sm text-gray-500 mt-0.5">Menampilkan seluruh jadwal produksi pada bulan terpilih</p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2.5">
-          <select id="statusFilter" onchange="renderProjects()" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-[#FFF5F7] border border-pink-200 text-gray-700 focus:outline-none focus:border-[#EC407A]">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="statusFilter" onchange="renderProjects()" class="flex-1 sm:flex-initial px-3 py-2 sm:px-3.5 sm:py-2.5 rounded-xl text-xs sm:text-sm font-medium bg-[#FFF5F7] border border-pink-200 text-gray-700 focus:outline-none focus:border-[#EC407A]">
             <option value="ALL">Semua Status</option>
             <option value="Belum Sama Sekali">Belum Sama Sekali</option>
             <option value="Proses">Proses</option>
             <option value="Udah Siap">Udah Siap</option>
           </select>
 
-          <button id="btnAddProjectGlobal" onclick="openProjectModal()" class="hidden items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#EC407A] hover:bg-[#D81B60] text-white transition shadow-md shadow-pink-200">
+          <button id="btnAddProjectGlobal" onclick="openProjectModal()" class="hidden items-center justify-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#EC407A] hover:bg-[#D81B60] text-white transition shadow-md shadow-pink-200">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
             Tambah Project
           </button>
         </div>
       </div>
 
-      <div id="projectListContainer" class="space-y-5"></div>
+      <div id="projectListContainer" class="space-y-4 sm:space-y-5"></div>
     </section>
 
   </main>
@@ -156,7 +158,7 @@
         <h3 class="text-lg font-bold text-gray-800">Admin Login</h3>
         <button onclick="closeModal('pinModal')" class="text-gray-400 hover:text-gray-600">✕</button>
       </div>
-      <p class="text-xs text-gray-500 mb-4">Masukkan PIN Admin untuk mengelola antrean video dan kuota harian. (Default: <span class="font-semibold text-[#D81B60]">1234</span>)</p>
+      <p class="text-xs text-gray-500 mb-4">Masukkan PIN Admin untuk mengelola antrean video dan kuota harian.</p>
       <input type="password" id="pinInput" maxlength="10" placeholder="Masukkan PIN..." onkeydown="if(event.key==='Enter') verifyPin()" class="w-full px-4 py-3 rounded-xl border border-pink-200 bg-[#FFF5F7] text-center text-lg font-bold tracking-widest focus:outline-none focus:border-[#EC407A]" />
       <p id="pinError" class="text-xs text-rose-500 mt-2 hidden">PIN salah. Silakan coba lagi.</p>
       <div class="mt-5 flex gap-2">
@@ -181,18 +183,19 @@
     </div>
   </div>
 
-  <!-- MODAL: ATUR KUOTA HARIAN -->
+  <!-- MODAL: ATUR KUOTA KHUSUS 1 TANGGAL -->
   <div id="quotaModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/40 backdrop-blur-xs p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 border border-pink-100 shadow-2xl">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="text-lg font-bold text-gray-800">Atur Kuota Video</h3>
+        <h3 class="text-lg font-bold text-gray-800">Atur Kuota Tanggal Ini</h3>
         <button onclick="closeModal('quotaModal')" class="text-gray-400 hover:text-gray-600">✕</button>
       </div>
-      <p id="quotaDateLabel" class="text-xs font-semibold text-[#D81B60] bg-pink-50 px-3 py-1.5 rounded-lg inline-block mb-4"></p>
-      <label class="block text-xs font-semibold text-gray-600 mb-1.5">Batas Maksimal Video Hari Ini</label>
-      <input type="number" id="quotaInput" min="0" max="50" class="w-full px-4 py-2.5 rounded-xl border border-pink-200 bg-[#FFF5F7] font-bold text-gray-800 focus:outline-none focus:border-[#EC407A]" />
+      <p id="quotaDateLabel" class="text-xs font-semibold text-[#D81B60] bg-pink-50 px-3 py-1.5 rounded-lg inline-block mb-3"></p>
+      <p class="text-[11px] text-gray-500 mb-3">Perubahan ini <b>hanya berlaku untuk tanggal di atas</b>. Tanggal lain tetap normal (6 video).</p>
+      <label class="block text-xs font-semibold text-gray-600 mb-1.5">Batas Maksimal Video Tanggal Ini</label>
+      <input type="number" id="quotaInput" min="0" max="100" class="w-full px-4 py-2.5 rounded-xl border border-pink-200 bg-[#FFF5F7] font-bold text-gray-800 focus:outline-none focus:border-[#EC407A]" />
       <div class="mt-5 flex gap-2">
-        <button onclick="resetQuotaToDefault()" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-pink-50 text-[#D81B60] hover:bg-pink-100 transition">Reset (6)</button>
+        <button onclick="resetQuotaToDefault()" class="px-3 py-2.5 rounded-xl text-xs font-semibold bg-pink-50 text-[#D81B60] hover:bg-pink-100 transition">Reset ke 6</button>
         <button onclick="saveQuota()" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-[#EC407A] text-white hover:bg-[#D81B60] transition">Simpan Kuota</button>
       </div>
     </div>
@@ -200,7 +203,7 @@
 
   <!-- MODAL: TAMBAH / EDIT PROJECT -->
   <div id="projectModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-900/40 backdrop-blur-xs p-4 overflow-y-auto">
-    <div class="bg-white rounded-3xl max-w-lg w-full p-6 border border-pink-100 shadow-2xl my-8">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-5 sm:p-6 border border-pink-100 shadow-2xl my-8">
       <div class="flex items-center justify-between mb-4">
         <h3 id="projectModalTitle" class="text-lg font-bold text-gray-800">Tambah Project Baru</h3>
         <button onclick="closeModal('projectModal')" class="text-gray-400 hover:text-gray-600">✕</button>
@@ -208,7 +211,7 @@
 
       <form id="projectForm" onsubmit="handleProjectSubmit(event)" class="space-y-4">
         <input type="hidden" id="editProjectId" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Tanggal Jadwal</label>
             <input type="date" id="projDate" required onchange="checkModalDateQuota()" class="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 bg-[#FFF5F7] text-sm font-medium focus:outline-none focus:border-[#EC407A]" />
@@ -223,7 +226,7 @@
           ⚠️ Kuota pada tanggal ini sudah penuh (FULL)! Pilih tanggal lain atau tambah kuota terlebih dahulu.
         </p>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Nama Klien</label>
             <input type="text" id="projClient" required placeholder="Nama Klien / Brand" class="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 bg-[#FFF5F7] text-sm focus:outline-none focus:border-[#EC407A]" />
@@ -241,7 +244,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           <div>
             <label class="block text-xs font-semibold text-gray-600 mb-1">Harga Project (Rp)</label>
             <input type="number" id="projPrice" required min="0" step="1000" placeholder="500000" class="w-full px-3.5 py-2.5 rounded-xl border border-pink-200 bg-[#FFF5F7] text-sm font-semibold focus:outline-none focus:border-[#EC407A]" />
@@ -261,7 +264,7 @@
           </select>
         </div>
 
-        <div class="pt-3 flex gap-2.5">
+        <div class="pt-2 flex gap-2.5">
           <button type="button" onclick="closeModal('projectModal')" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-gray-100 text-gray-600 hover:bg-gray-200 transition">Batal</button>
           <button type="submit" id="btnSubmitProject" class="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-[#EC407A] text-white hover:bg-[#D81B60] transition disabled:opacity-50">Simpan Project</button>
         </div>
@@ -270,8 +273,8 @@
   </div>
 
   <script>
-    const DEFAULT_QUOTA = 6;
-    const STORAGE_KEY = 'pink_video_scheduler_v1';
+    const NORMAL_QUOTA = 6;
+    const STORAGE_KEY = 'pink_video_scheduler_v3';
     const MONTH_NAMES = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
     const DAY_NAMES = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 
@@ -283,7 +286,7 @@
     function setSyncStatus(type, text) {
       const el = document.getElementById('syncStatus');
       const color = type === 'online' ? 'bg-emerald-500' : type === 'saving' ? 'bg-amber-400 animate-pulse' : 'bg-gray-400';
-      el.innerHTML = `<span class="w-2 h-2 rounded-full ${color} inline-block"></span> ${text}`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${color} shrink-0 inline-block"></span> <span class="truncate">${text}</span>`;
     }
 
     const StorageAdapter = {
@@ -328,23 +331,32 @@
       return `${DAY_NAMES[date.getDay()]}, ${d} ${MONTH_NAMES[m - 1]} ${y}`;
     };
     const formatRupiah = (num) => 'Rp ' + Number(num || 0).toLocaleString('id-ID');
-    const getQuotaForDate = (dateStr) => appData.quotas[dateStr] !== undefined ? Number(appData.quotas[dateStr]) : DEFAULT_QUOTA;
+
+    // Mengambil kuota KHUSUS tanggal tersebut saja; jika tidak ada di appData.quotas, kembalikan 6
+    const getQuotaForDate = (dateStr) => {
+      if (appData.quotas && Object.prototype.hasOwnProperty.call(appData.quotas, dateStr)) {
+        return Number(appData.quotas[dateStr]);
+      }
+      return NORMAL_QUOTA;
+    };
+
     const getProjectsForDate = (dateStr) => appData.projects.filter(p => p.date === dateStr);
 
     async function initApp() {
       appData = await StorageAdapter.load();
-      if (!appData.quotas) appData.quotas = {};
-      if (!appData.projects) appData.projects = [];
+      if (!appData.quotas || typeof appData.quotas !== 'object') appData.quotas = {};
+      if (!Array.isArray(appData.projects)) appData.projects = [];
       if (!appData.pin) appData.pin = '1234';
       updateRoleUI();
       renderAll();
 
-      // Auto-refresh setiap 8 detik agar perubahan dari Admin langsung muncul di HP klien
       if (supabaseClient) {
         setInterval(async () => {
           const latest = await StorageAdapter.load();
           if (JSON.stringify(latest) !== JSON.stringify(appData)) {
             appData = latest;
+            if (!appData.quotas || typeof appData.quotas !== 'object') appData.quotas = {};
+            if (!Array.isArray(appData.projects)) appData.projects = [];
             renderAll();
           }
         }, 8000);
@@ -358,13 +370,13 @@
       const btnAddGlobal = document.getElementById('btnAddProjectGlobal');
 
       if (isAdmin) {
-        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
-        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Mode Admin (Aktif)';
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Mode Admin';
         btnLogin.classList.add('hidden');
         adminCtrl.classList.remove('hidden'); adminCtrl.classList.add('flex');
         btnAddGlobal.classList.remove('hidden'); btnAddGlobal.classList.add('inline-flex');
       } else {
-        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-pink-50 text-[#D81B60] border border-pink-200';
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-pink-50 text-[#D81B60] border border-pink-200';
         badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-[#EC407A]"></span> Mode Publik (View-Only)';
         btnLogin.classList.remove('hidden');
         adminCtrl.classList.add('hidden'); adminCtrl.classList.remove('flex');
@@ -438,6 +450,7 @@
 
     function renderCalendar() {
       document.getElementById('currentMonthLabel').textContent = `${MONTH_NAMES[currentMonth]} ${currentYear}`;
+
       const grid = document.getElementById('calendarGrid');
       grid.innerHTML = '';
 
@@ -448,7 +461,7 @@
       document.getElementById('btnClearFilter').classList.toggle('hidden', !selectedDateFilter);
 
       for (let i = 0; i < firstDayIndex; i++) {
-        grid.innerHTML += `<div class="min-h-[92px] sm:min-h-[112px] rounded-2xl bg-pink-50/30 border border-pink-50"></div>`;
+        grid.innerHTML += `<div class="min-h-[76px] sm:min-h-[112px] rounded-xl sm:rounded-2xl bg-pink-50/30 border border-pink-50"></div>`;
       }
 
       for (let day = 1; day <= daysInMonth; day++) {
@@ -458,28 +471,34 @@
         const isFull = count >= maxQuota;
         const isSelected = selectedDateFilter === dateStr;
         const isToday = dateStr === todayISO;
+        const isCustomQuota = Object.prototype.hasOwnProperty.call(appData.quotas, dateStr);
 
-        const cardBg = isFull ? 'bg-rose-50/90 border-rose-200 hover:border-rose-300' : 'bg-emerald-50/50 border-emerald-200/80 hover:border-emerald-400';
-        const selectedRing = isSelected ? 'ring-2 ring-[#EC407A] border-[#EC407A] shadow-md shadow-pink-100' : '';
+        const cardBg = isFull
+          ? 'bg-rose-50/90 border-rose-200 hover:border-rose-300'
+          : 'bg-emerald-50/60 border-emerald-200/80 hover:border-emerald-400';
+        const selectedRing = isSelected ? 'ring-2 ring-[#EC407A] border-[#EC407A] shadow-sm' : '';
 
         let adminButtons = '';
         if (isAdmin) {
           adminButtons = `
-            <div class="mt-auto pt-1.5 flex items-center justify-between gap-1 border-t border-black/5" onclick="event.stopPropagation()">
-              <button onclick="openQuotaModal('${dateStr}')" class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-white/90 text-gray-600 hover:text-[#D81B60] border border-gray-200 transition">Kuota</button>
-              <button onclick="openProjectModal('${dateStr}')" ${isFull ? 'disabled' : ''} class="px-1.5 py-0.5 rounded-md text-[10px] font-bold ${isFull ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-[#EC407A] text-white hover:bg-[#D81B60]'} transition">+ Add</button>
+            <div class="mt-1 pt-1 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-1 border-t border-black/5" onclick="event.stopPropagation()">
+              <button onclick="openQuotaModal('${dateStr}')" class="w-full sm:w-auto px-1 py-0.5 rounded text-[9px] sm:text-[10px] font-semibold bg-white/90 text-gray-600 hover:text-[#D81B60] border border-gray-200 transition text-center">Kuota</button>
+              <button onclick="openProjectModal('${dateStr}')" ${isFull ? 'disabled' : ''} class="w-full sm:w-auto px-1 py-0.5 rounded text-[9px] sm:text-[10px] font-bold text-center ${isFull ? 'bg-gray-200 text-gray-400 cursor-not-allowed' : 'bg-[#EC407A] text-white hover:bg-[#D81B60]'} transition">+ Add</button>
             </div>`;
         }
 
         grid.innerHTML += `
-          <div onclick="selectDate('${dateStr}')" class="min-h-[92px] sm:min-h-[115px] p-2 sm:p-2.5 rounded-2xl border ${cardBg} ${selectedRing} flex flex-col justify-between cursor-pointer transition select-none">
-            <div class="flex items-start justify-between gap-1">
-              <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-xl flex items-center justify-center text-xs sm:text-sm font-bold ${isToday ? 'bg-[#EC407A] text-white' : 'text-gray-700'}">${day}</span>
-              ${isFull ? `<span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-extrabold bg-rose-500 text-white">FULL</span>` : `<span class="px-1.5 py-0.5 rounded-md text-[9px] sm:text-[10px] font-semibold bg-emerald-100 text-emerald-700">Open</span>`}
+          <div onclick="selectDate('${dateStr}')" class="min-w-0 min-h-[76px] sm:min-h-[115px] p-1.5 sm:p-2.5 rounded-xl sm:rounded-2xl border ${cardBg} ${selectedRing} flex flex-col justify-between cursor-pointer transition select-none overflow-hidden">
+            <div class="flex items-center justify-between gap-0.5">
+              <span class="w-5 h-5 sm:w-7 sm:h-7 shrink-0 rounded-lg sm:rounded-xl flex items-center justify-center text-[11px] sm:text-sm font-bold ${isToday ? 'bg-[#EC407A] text-white' : 'text-gray-700'}">${day}</span>
+              ${isFull
+                ? `<span class="px-1 py-0.5 rounded text-[8px] sm:text-[10px] font-extrabold bg-rose-500 text-white leading-none">FULL</span>`
+                : `<span class="hidden sm:inline-block px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-100 text-emerald-700">Open</span>`}
             </div>
-            <div class="my-1">
-              <span class="text-xs sm:text-sm font-extrabold ${isFull ? 'text-rose-700' : 'text-emerald-800'}">${count}<span class="text-[11px] font-medium opacity-75">/${maxQuota}</span></span>
+            <div class="my-1 text-center sm:text-left">
+              <span class="text-[11px] sm:text-sm font-extrabold ${isFull ? 'text-rose-700' : 'text-emerald-800'}">${count}/${maxQuota}</span>
               <span class="hidden sm:inline text-[10px] text-gray-500 ml-0.5">video</span>
+              ${isCustomQuota ? `<span class="block sm:inline text-[8px] sm:text-[9px] text-[#D81B60] font-semibold sm:ml-1">• custom</span>` : ''}
             </div>
             ${adminButtons}
           </div>`;
@@ -487,22 +506,31 @@
     }
 
     function openQuotaModal(dateStr) {
-      activeQuotaDate = dateStr;
-      document.getElementById('quotaDateLabel').textContent = formatIndoDate(dateStr);
-      document.getElementById('quotaInput').value = getQuotaForDate(dateStr);
+      activeQuotaDate = String(dateStr);
+      document.getElementById('quotaDateLabel').textContent = formatIndoDate(activeQuotaDate);
+      document.getElementById('quotaInput').value = getQuotaForDate(activeQuotaDate);
       document.getElementById('quotaModal').classList.replace('hidden', 'flex');
     }
 
     async function saveQuota() {
+      if (!activeQuotaDate) return;
       const val = parseInt(document.getElementById('quotaInput').value, 10);
       if (isNaN(val) || val < 0) return alert('Masukkan angka kuota yang valid.');
-      appData.quotas[activeQuotaDate] = val;
+
+      // Simpan HANYA untuk tanggal yang dipilih
+      if (val === NORMAL_QUOTA) {
+        delete appData.quotas[activeQuotaDate];
+      } else {
+        appData.quotas[activeQuotaDate] = val;
+      }
+
       await StorageAdapter.save(appData);
       closeModal('quotaModal');
       renderAll();
     }
 
     async function resetQuotaToDefault() {
+      if (!activeQuotaDate) return;
       delete appData.quotas[activeQuotaDate];
       await StorageAdapter.save(appData);
       closeModal('quotaModal');
@@ -527,7 +555,7 @@
       if (selectedDateFilter) {
         const count = getProjectsForDate(selectedDateFilter).length;
         const maxQ = getQuotaForDate(selectedDateFilter);
-        document.getElementById('projectSectionTitle').textContent = `Antrean Tanggal ${formatIndoDate(selectedDateFilter)}`;
+        document.getElementById('projectSectionTitle').textContent = `Antrean ${formatIndoDate(selectedDateFilter)}`;
         document.getElementById('projectSectionSubtitle').textContent = `Terisi ${count} dari ${maxQ} slot maksimal`;
       } else {
         document.getElementById('projectSectionTitle').textContent = `Daftar Antrean Project — ${MONTH_NAMES[currentMonth]} ${currentYear}`;
@@ -535,7 +563,7 @@
       }
 
       if (filtered.length === 0) {
-        container.innerHTML = `<div class="bg-white rounded-3xl p-10 text-center border border-pink-100 pink-shadow"><p class="text-sm font-semibold text-gray-600">Belum ada project video pada jadwal ini.</p></div>`;
+        container.innerHTML = `<div class="bg-white rounded-3xl p-8 sm:p-10 text-center border border-pink-100 pink-shadow"><p class="text-xs sm:text-sm font-semibold text-gray-600">Belum ada project video pada jadwal ini.</p></div>`;
         return;
       }
 
@@ -580,13 +608,13 @@
 
         container.innerHTML += `
           <div class="bg-white rounded-3xl border border-pink-100 pink-shadow overflow-hidden">
-            <div class="px-5 py-3.5 bg-gradient-to-r from-[#FFF5F7] to-white border-b border-pink-100 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
+            <div class="px-4 sm:px-5 py-3.5 bg-gradient-to-r from-[#FFF5F7] to-white border-b border-pink-100 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full ${isFull ? 'bg-rose-500' : 'bg-emerald-500'}"></span>
-                <h3 class="text-sm sm:text-base font-bold text-gray-800">${formatIndoDate(dateStr)}</h3>
-                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isFull ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${totalOnDate}/${maxQuota} Video ${isFull ? '(FULL)' : ''}</span>
+                <h3 class="text-xs sm:text-base font-bold text-gray-800">${formatIndoDate(dateStr)}</h3>
+                <span class="px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-bold ${isFull ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${totalOnDate}/${maxQuota} Video ${isFull ? '(FULL)' : ''}</span>
               </div>
-              ${isAdmin ? `<button onclick="openProjectModal('${dateStr}')" ${isFull ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-semibold ${isFull ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-[#EC407A] text-white hover:bg-[#D81B60]'} transition">+ Tambah di Tanggal Ini</button>` : ''}
+              ${isAdmin ? `<button onclick="openProjectModal('${dateStr}')" ${isFull ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl text-xs font-semibold ${isFull ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-[#EC407A] text-white hover:bg-[#D81B60]'} transition">+ Tambah</button>` : ''}
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
